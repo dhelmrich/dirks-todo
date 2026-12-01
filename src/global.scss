@@ -1,0 +1,105 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import '@ionic/angular/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+
+/* Optional CSS utils that can be commented out */
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+/**
+ * The app is dark-first, but the palette is chosen at runtime: the settings
+ * service adds `ion-palette-dark` on `<html>` for dark and leaves it off for
+ * light. Using the class palette (instead of `dark.always`) gives the Ionic
+ * overlays — action sheet, alert, popover — a real light palette in light mode
+ * without hand-copying Ionic's stepped colours.
+ */
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+html,
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+body {
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+ion-content {
+  --background: var(--app-bg);
+}
+
+ion-toolbar {
+  --background: var(--app-bg);
+  --border-width: 0;
+  --color: var(--app-text);
+}
+
+ion-modal {
+  --background: var(--app-surface);
+  --border-radius: 22px 22px 0 0;
+  --width: 100%;
+  --max-width: 560px;
+  --height: auto;
+  --max-height: 92%;
+  align-items: flex-end;
+}
+
+ion-modal::part(content) {
+  border-radius: 22px 22px 0 0;
+}
+
+/*
+ * Ionic's overlays derive from its own palette; the light tokens only need to
+ * name the surfaces, and the default light palette supplies the stepped
+ * colours the internals use.
+ */
+:root[data-theme='light'] ion-action-sheet {
+  --background: var(--app-surface);
+  --button-color: var(--app-text);
+  --color: var(--app-text);
+}
+
+:root[data-theme='light'] ion-alert {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  /* Alert buttons paint with --ion-color-primary directly; the bright fill
+     fails as text on white, so use the readable variant inside the alert only. */
+  --ion-color-primary: var(--app-accent-text);
+}
+
+:root[data-theme='light'] ion-popover {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+}
+
+:root[data-theme='light'] ion-select-popover {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  --ion-color-primary: var(--app-accent-text);
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dirks ToDo</string>
+    <string name="title_activity_main">Dirks ToDo</string>
+    <string name="package_name">app.dirkstodo</string>
+    <string name="custom_url_scheme">app.dirkstodo</string>
+</resources>

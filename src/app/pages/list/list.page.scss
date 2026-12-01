@@ -1,0 +1,479 @@
+/*
+ * The page host is the layout container: header, scroller and footer stack in
+ * it and the scroller takes the leftover height. Inside the tab shell the shell
+ * frame already provides the margins, so only the standalone route insets the
+ * host itself.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+:host(.standalone) {
+  padding-top: var(--app-margin-top, 0px);
+  padding-bottom: var(--app-margin-bottom, 0px);
+  background: var(--app-bg);
+}
+
+.list-header ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --min-height: 92px;
+  padding: 0 8px;
+}
+
+.list-header ion-button {
+  --color: var(--app-muted);
+}
+
+.exit-select {
+  --background: var(--app-surface-2);
+  --border-radius: 50%;
+  --color: var(--app-text);
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 46px;
+  height: 46px;
+  margin: 0 4px 0 0;
+  font-size: 24px;
+}
+
+.exit-select::part(native) {
+  border-radius: 50%;
+}
+
+.select-all {
+  --color: var(--app-accent-text);
+  --padding-start: 6px;
+  --padding-end: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 4px;
+}
+
+.title-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-accent-text);
+}
+
+.title-wrap h1 {
+  margin: 2px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtitle {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--app-muted);
+}
+
+.subtitle.overdue {
+  color: var(--app-rose-text);
+}
+
+.title-emoji {
+  flex: none;
+  font-size: 26px;
+}
+
+.title-icon {
+  flex: none;
+  font-size: 24px;
+}
+
+.list-content {
+  flex: 1;
+  min-height: 0;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-bottom: 12px;
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.group-label {
+  margin: 18px 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.group-label:first-child {
+  margin-top: 4px;
+}
+
+.empty-state {
+  padding: 42px 20px;
+  text-align: center;
+  color: var(--app-muted);
+  font-size: 14px;
+}
+
+.completed-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 4px 10px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.completed-toggle ion-icon {
+  font-size: 15px;
+  transition: transform 0.18s ease;
+}
+
+.completed-toggle ion-icon.open {
+  transform: rotate(0deg);
+}
+
+.completed-toggle ion-icon:not(.open) {
+  transform: rotate(-90deg);
+}
+
+.completed-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.completed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.completed-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--app-line);
+  background: transparent;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.completed-row ion-icon {
+  font-size: 14px;
+}
+
+.completed-title {
+  flex: 1;
+  text-decoration: line-through;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.completed-date {
+  font-size: 11px;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.empty-completed {
+  color: var(--app-muted);
+  font-size: 12px;
+  margin: 4px;
+}
+
+/*
+ * The footer is the last item in the page frame, so the bottom margin band is
+ * the host padding below it (standalone route) or the shell band below the tab
+ * bar (tab route). Only the safe-area inset stays here, and only off the tabs,
+ * where the tab bar is not present to own it.
+ */
+.composer-wrap {
+  background: var(--app-bg);
+  padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Inside the tab shell the tab bar already owns the safe-area inset. */
+.composer-wrap.with-tabs {
+  padding-bottom: 10px;
+}
+
+/*
+ * In light the bottom strips are a raised white surface, as in the light
+ * reference. Dark keeps the page ink so its captures stay pixel-identical.
+ */
+:host-context([data-theme='light']) .composer-wrap,
+:host-context([data-theme='light']) .batch-wrap {
+  background: var(--app-surface);
+}
+
+.composer {
+  border-top: 1px solid var(--app-line);
+  padding-top: 10px;
+}
+
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.add-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--app-line);
+  flex: none;
+  margin-left: 2px;
+}
+
+.add-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+.add-input::placeholder {
+  color: var(--app-muted);
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--app-surface-2);
+  color: var(--app-muted);
+  font-size: 18px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.send.ready {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+/* Same frame as the composer: the batch bar is the last item in the list page. */
+.batch-wrap {
+  background: var(--app-bg);
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.batch-wrap.with-tabs {
+  padding-bottom: 12px;
+}
+
+.batch-bar {
+  display: flex;
+  padding: 9px 4px;
+  border-radius: 22px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+}
+
+.batch-bar button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.batch-bar ion-icon {
+  font-size: 21px;
+  color: var(--app-accent-text);
+}
+
+.batch-bar .danger ion-icon {
+  color: var(--app-rose-text);
+}
+
+/* Full-screen edit orbit, task detail and place picker */
+ion-modal.orbit-modal,
+ion-modal.detail-modal,
+ion-modal.place-modal {
+  --height: 100%;
+  --max-height: 100%;
+  --width: 100%;
+  --max-width: 100%;
+  --border-radius: 0;
+  --background: var(--app-bg);
+  align-items: stretch;
+}
+
+ion-modal.orbit-modal::part(content),
+ion-modal.detail-modal::part(content),
+ion-modal.place-modal::part(content) {
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--app-bg);
+}
+
+.sheet {
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--app-surface);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.sheet h2 {
+  margin: 8px 0 18px;
+  font-size: 20px;
+  color: var(--app-text);
+}
+
+.sheet ion-datetime {
+  --background: transparent;
+  --title-color: var(--app-text);
+  --wheel-highlight-background: rgba(95, 211, 168, 0.18);
+  --wheel-fade-background-rgb: var(--app-wheel-fade-rgb);
+  margin: 0 auto 4px;
+}
+
+.sheet-label {
+  margin: 20px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.sheet-actions button {
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sheet-actions .ghost {
+  background: transparent;
+  color: var(--app-muted);
+}
+
+.sheet-actions .primary {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+.repeat-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.number-field {
+  width: 84px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 17px;
+  text-align: center;
+}
+
+.repeat-controls ion-select {
+  flex: 1;
+  --background: var(--app-surface-2);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-muted);
+  border-radius: 12px;
+  padding: 4px 10px;
+}
+
+.weekday-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.weekday {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--app-line);
+  background: transparent;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.weekday.selected {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send,
+  .completed-toggle ion-icon {
+    transition: none;
+  }
+}

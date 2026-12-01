@@ -1,0 +1,49 @@
+<div class="orbit" role="dialog" aria-modal="true" [attr.aria-label]="'Edit ' + task().title">
+  <header class="orbit-head">
+    <div class="orbit-title">
+      <p class="kicker">Edit</p>
+      <h1>{{ task().title }}</h1>
+    </div>
+    <button class="exit" type="button" (click)="dismiss.emit()" aria-label="Close edit">
+      <ion-icon name="close"></ion-icon>
+    </button>
+  </header>
+
+  <div class="arena">
+    <div class="halo"></div>
+
+    @for (button of buttons; track button.id) {
+      <button
+        class="orbit-action"
+        [class]="'a-' + button.id"
+        type="button"
+        [attr.data-action]="button.id"
+        [style.--tone]="button.tone"
+        [attr.aria-label]="button.label"
+        (click)="emit(button.id)"
+      >
+        <span class="bubble"><ion-icon [name]="button.icon"></ion-icon></span>
+        <span class="label">{{ button.label }}</span>
+      </button>
+    }
+
+    <div class="core">
+      <button class="core-check" type="button" aria-label="Complete task" (click)="emit('complete')">
+        <ion-icon name="checkmark"></ion-icon>
+      </button>
+      <span class="core-text">
+        <button class="core-title" type="button" aria-label="Rename task" (click)="emit('rename')">
+          {{ task().title }}
+        </button>
+        @if (meta()) {
+          <span class="core-meta">{{ meta() }}</span>
+        }
+      </span>
+    </div>
+  </div>
+
+  <div class="orbit-hints">
+    <p>Choose an action around the task</p>
+    <p class="subtle">Tap X to leave edit</p>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>Artboard 1</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M112 0 L400 0 C461.856 0 512 50.144 512 112 L512 400 C512 461.856 461.856 512 400 512 L112 512 C50.144 512 0 461.856 0 400 L0 112 C0 50.144 50.144 0 112 0 Z" fill="#0e1116"/>
+    <circle cx="256" cy="256" r="160" fill="none" stroke="#5fd3a8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="176,264 226,314 342,190" fill="none" stroke="#edf1f7" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="402" cy="128" r="28" fill="#f2b45c"/>
+  </g>
+</svg>

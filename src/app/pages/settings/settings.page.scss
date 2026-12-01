@@ -1,0 +1,560 @@
+/*
+ * Settings is always a standalone route and it has no footer that could own the
+ * bottom band (the tab bar and the composer do that on the other pages), so the
+ * band has to clamp the scroller itself.
+ *
+ * The host padding is the user margin, plus a system inset when the WebView
+ * reports one as extra safety. The band never depends on the inset: with
+ * `env()` at 0 the user margin alone still paints `--app-margin-bottom`.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: var(--app-margin-top, 0px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--app-margin-bottom, 0px));
+  background: var(--app-bg);
+}
+
+/*
+ * The band is drawn by the host, but the clip is this box: it is the padded
+ * content area of the page and the header + scroller live inside it. Padding
+ * alone constrains a flex child, yet a WebView that sizes `ion-content` (an
+ * absolutely positioned shadow scroller) from the viewport can still paint over
+ * the band; `overflow: hidden` here clips at the frame's border box, which is
+ * exactly the margin line, so nothing can scroll into it.
+ */
+.frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.settings-header ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --min-height: 84px;
+  padding: 0 8px 0 20px;
+}
+
+.back {
+  --color: var(--app-muted);
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0 6px 0 0;
+  font-size: 22px;
+}
+
+.back::part(native) {
+  border-radius: 50%;
+}
+
+.title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-accent-text);
+}
+
+.title-wrap h1 {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+}
+
+.settings-content {
+  flex: 1;
+  min-height: 0;
+  --background: var(--app-bg);
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 28px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 4px 16px 0;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 2px 0;
+}
+
+.brand-lockup {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+}
+
+.brand-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 8px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+}
+
+.row-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.row-title,
+.control-label {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.row-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--app-muted);
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 13px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.step-btn:disabled {
+  opacity: 0.32;
+}
+
+.step-value {
+  min-width: 54px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text);
+}
+
+.explain {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--app-muted);
+}
+
+.setting-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+}
+
+.segment {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.segment.selected {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+.backup-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.backup-value {
+  color: var(--app-text);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.backup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.backup-actions .primary-btn,
+.backup-actions .ghost-btn {
+  align-self: stretch;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 2px 2px 4px;
+}
+
+.phone {
+  position: relative;
+  flex: none;
+  width: 108px;
+  height: 192px;
+  border-radius: 22px;
+  background: var(--app-bg);
+  border: 1px solid var(--app-line-medium);
+  overflow: hidden;
+}
+
+.phone-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 14px;
+  background: rgba(95, 211, 168, 0.18);
+  border-top: 1px solid rgba(95, 211, 168, 0.55);
+  border-bottom: 1px solid rgba(95, 211, 168, 0.55);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--app-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.swatch.edge {
+  background: var(--app-bg);
+  border: 1px solid var(--app-line-heavy);
+}
+
+.swatch.content {
+  background: rgba(95, 211, 168, 0.32);
+  border: 1px solid var(--app-accent);
+}
+
+.recheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--app-accent-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.recheck ion-icon {
+  font-size: 15px;
+}
+
+.recheck:disabled {
+  opacity: 0.4;
+}
+
+.access-card {
+  gap: 0;
+  padding: 2px 14px;
+}
+
+.access-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.access-row:last-child {
+  border-bottom: none;
+}
+
+.access-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--app-surface-2);
+  color: var(--app-accent-text);
+  font-size: 18px;
+}
+
+.access-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.access-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--app-line);
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.chip.granted {
+  color: var(--app-accent-text);
+  border-color: rgba(95, 211, 168, 0.4);
+  background: rgba(95, 211, 168, 0.12);
+}
+
+.chip.denied {
+  color: var(--app-rose-text);
+  border-color: rgba(228, 120, 139, 0.42);
+  background: rgba(228, 120, 139, 0.12);
+}
+
+.chip.prompt {
+  color: var(--app-amber-text);
+  border-color: rgba(242, 180, 92, 0.42);
+  background: rgba(242, 180, 92, 0.12);
+}
+
+.chip.unknown,
+.chip.unsupported {
+  color: var(--app-muted);
+}
+
+.action-btn {
+  flex: none;
+  min-width: 68px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.action-btn:disabled {
+  opacity: 0.4;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.lead-select {
+  --color: var(--app-text);
+  --placeholder-color: var(--app-muted);
+  --padding-start: 0;
+  --padding-end: 0;
+  min-width: 168px;
+  font-size: 13px;
+  font-weight: 600;
+  justify-content: flex-end;
+}
+
+.toggle {
+  --track-background: var(--app-surface-2);
+  --track-background-checked: rgba(95, 211, 168, 0.35);
+  --handle-background: var(--app-toggle-handle);
+  --handle-background-checked: var(--app-accent);
+  flex: none;
+  /* Ionic's Material track is 36×14; padding lifts the tap area to 44px. */
+  padding: 15px 6px;
+  margin-right: -6px;
+}
+
+.ghost-btn,
+.primary-btn,
+.danger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 13px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ghost-btn ion-icon,
+.primary-btn ion-icon,
+.danger-btn ion-icon {
+  font-size: 17px;
+}
+
+.ghost-btn {
+  border: 1px solid var(--app-line);
+  background: transparent;
+  color: var(--app-text);
+}
+
+.primary-btn:disabled,
+.ghost-btn:disabled {
+  opacity: 0.45;
+}
+
+.primary-btn {
+  align-self: stretch;
+  border: 1px solid transparent;
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+.danger-btn {
+  border: 1px solid rgba(228, 120, 139, 0.4);
+  background: rgba(228, 120, 139, 0.1);
+  color: var(--app-rose-text);
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--app-accent-text);
+}
+
+.note.error {
+  color: var(--app-rose-text);
+}
+
+.note.muted {
+  color: var(--app-muted);
+}
+
+.about-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--app-text);
+}

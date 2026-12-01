@@ -1,0 +1,151 @@
+<ion-header class="app-header">
+  <ion-toolbar>
+    <div class="title-wrap">
+      <p class="kicker">LISTS · {{ openTaskCount() }} OPEN TASKS</p>
+      <h1>Lists</h1>
+      <p class="subtitle">{{ listsLabel() }}</p>
+    </div>
+    <ion-buttons slot="end">
+      <ion-button class="round-btn gear" routerLink="/settings" aria-label="Open settings">
+        <ion-icon name="settings-outline"></ion-icon>
+      </ion-button>
+      <ion-button class="round-btn add-list" (click)="openNewList()" aria-label="New list">
+        <ion-icon name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="lists-content">
+  <div class="page">
+    <a class="myday-card" routerLink="/tabs/today">
+      <span class="smart-icon" [style.color]="accentText(myDay.color)" [style.background]="myDay.color + '1f'">
+        <ion-icon [name]="myDay.icon"></ion-icon>
+      </span>
+      <span class="myday-copy">
+        <span class="label">{{ myDay.name }}</span>
+        <span class="hint">Today plus everything overdue</span>
+      </span>
+      <span class="count">{{ todayCount() }}</span>
+      <ion-icon class="chevron" name="chevron-forward"></ion-icon>
+    </a>
+
+    <section class="smart">
+      @for (smart of smartLists; track smart.id) {
+      <a class="smart-row" [routerLink]="['/list', smart.id]">
+        <span class="smart-icon" [style.color]="accentText(smart.color)" [style.background]="smart.color + '1f'">
+          <ion-icon [name]="smart.icon"></ion-icon>
+        </span>
+        <span class="label">{{ smart.name }}</span>
+        <span class="count">{{ smartCount(smart.id) }}</span>
+        <ion-icon class="chevron" name="chevron-forward"></ion-icon>
+      </a>
+      }
+    </section>
+
+    <div class="section-head">
+      <h2>Lists</h2>
+      <span class="section-count">{{ lists().length }}</span>
+    </div>
+
+    <section class="lists">
+      @for (list of lists(); track list.id) {
+      <a class="list-card" [routerLink]="['/list', list.id]">
+        <span class="list-emoji" [style.background]="list.color + '1f'">{{ list.emoji }}</span>
+        <span class="list-copy">
+          <span class="list-name">{{ list.name }}</span>
+          <span class="list-meta">{{ listCount(list.id) }} open</span>
+        </span>
+        <ion-icon class="chevron" name="chevron-forward"></ion-icon>
+      </a>
+      } @empty {
+      <p class="empty">No lists yet. Create one below.</p>
+      }
+
+      <button class="new-list" type="button" (click)="openNewList()">
+        <span class="new-list-tile">
+          <ion-icon name="add"></ion-icon>
+        </span>
+        <span class="list-copy">
+          <span class="list-name">New list</span>
+          <span class="list-meta">Pick an emoji and a colour</span>
+        </span>
+      </button>
+    </section>
+
+    <section class="week-card">
+      <span class="week-icon">
+        <ion-icon name="checkmark-circle"></ion-icon>
+      </span>
+      <span class="week-copy">
+        <span class="week-title">{{ completedThisWeek() }} completed this week</span>
+        <span class="week-hint">{{ weekHint() }}</span>
+      </span>
+    </section>
+
+    <section class="tip-card">
+      <ion-icon class="tip-icon" name="bulb-outline"></ion-icon>
+      <p>Tap a row to edit it. The pencil opens the orbit.</p>
+    </section>
+
+    <footer class="page-footer">
+      <p class="footer-note">Local first · no account, no sync</p>
+      <span class="footer-brand">
+        <img class="brand-mark" [src]="brandMark()" alt="" width="18" height="18" />
+        Dirks ToDo
+      </span>
+    </footer>
+  </div>
+</ion-content>
+
+<ion-modal class="new-list-modal" [isOpen]="newListOpen()" (didDismiss)="newListOpen.set(false)">
+  <ng-template>
+    <div class="sheet">
+      <div class="sheet-panel" role="dialog" aria-label="New list">
+        <h2>New list</h2>
+        <p class="sheet-hint">Name it, pick an emoji and a colour. Only you see it.</p>
+
+        <input
+          class="text-field"
+          placeholder="List name"
+          [ngModel]="newListName()"
+          (ngModelChange)="newListName.set($event)"
+          (keyup.enter)="createList()"
+        />
+
+        <p class="sheet-label">Icon</p>
+        <div class="emoji-row">
+          @for (emoji of emojiChoices; track emoji) {
+          <button
+            type="button"
+            class="emoji-choice"
+            [class.selected]="emoji === newListEmoji()"
+            (click)="newListEmoji.set(emoji)"
+          >
+            {{ emoji }}
+          </button>
+          }
+        </div>
+
+        <p class="sheet-label">Colour</p>
+        <div class="color-row">
+          @for (color of colorChoices; track color) {
+          <button
+            type="button"
+            class="color-choice"
+            [class.selected]="color === newListColor()"
+            [style.background]="color"
+            [attr.aria-label]="'Colour ' + color"
+            (click)="newListColor.set(color)"
+          ></button>
+          }
+        </div>
+
+        <div class="sheet-actions">
+          <button type="button" class="ghost" (click)="newListOpen.set(false)">Cancel</button>
+          <button type="button" class="primary" (click)="createList()">Create</button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

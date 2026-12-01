@@ -1,0 +1,152 @@
+/*
+ * App theme tokens. Dark is the default and keeps the original values; the
+ * `[data-theme='light']` block swaps only the values, never the roles, so a
+ * component never needs a theme-specific rule for a normal surface.
+ *
+ * Two hard rules drive the split:
+ * - A fill never doubles as text. `--app-accent` and friends are fills; their
+ *   `-text` pair is the readable ink for text and icons.
+ * - Directly stacked content always differs: a white card carries near-black
+ *   text and an accent fill carries `--app-on-accent`.
+ */
+:root {
+  --app-bg: #0e1116;
+  --app-surface: #171b22;
+  --app-surface-2: #20252e;
+  /* Pressed/active state above surface-2. */
+  --app-surface-3: #2a303b;
+  /* Floating card on the paper (the orbit core). */
+  --app-surface-raised: #1b2028;
+  /* Translucent floating chrome over a map or a halo. */
+  --app-surface-float: rgba(23, 27, 34, 0.94);
+  --app-overlay: rgba(14, 17, 22, 0.82);
+  --app-overlay-strong: rgba(23, 27, 34, 0.96);
+  --app-overlay-weak: rgba(14, 17, 22, 0.74);
+  --app-text: #edf1f7;
+  --app-muted: #8994a5;
+  --app-line: rgba(255, 255, 255, 0.075);
+  --app-line-soft: rgba(255, 255, 255, 0.07);
+  --app-line-hair: rgba(255, 255, 255, 0.08);
+  --app-line-medium: rgba(255, 255, 255, 0.12);
+  --app-line-strong: rgba(255, 255, 255, 0.14);
+  --app-line-heavy: rgba(255, 255, 255, 0.2);
+  /* A faint fill for tip cards and the pressed state of a flat row. */
+  --app-subtle: rgba(237, 241, 247, 0.04);
+  --app-press: rgba(255, 255, 255, 0.03);
+  --app-press-strong: rgba(255, 255, 255, 0.05);
+  --app-halo-inner: rgba(32, 37, 46, 0.55);
+  --app-halo-outer: rgba(23, 27, 34, 0.16);
+  --app-map-bg: #0b0e12;
+  /* Analogue clock tick/ring inks; text/muted cannot reproduce these alphas. */
+  --app-clock-ring: rgba(255, 255, 255, 0.3);
+  --app-clock-tick: rgba(255, 255, 255, 0.18);
+  --app-clock-tick-major: rgba(255, 255, 255, 0.45);
+  /* RGB of the surface behind the ion-datetime wheel fade. */
+  --app-wheel-fade-rgb: 24, 27, 33;
+  --app-toggle-handle: #6b7686;
+
+  /* Accent fills. The light theme keeps these bright, always paired with ink. */
+  --app-accent: #5fd3a8;
+  --app-amber: #f2b45c;
+  --app-rose: #e4788b;
+  --app-violet: #9d9be8;
+  --app-blue: #7fb7e8;
+  /* The app's sixth list colour; not one of the five design accents. */
+  --app-bronze: #c9a66b;
+
+  /* Accent text. Dark keeps the bright fill; light uses the darker variant. */
+  --app-accent-text: #5fd3a8;
+  --app-amber-text: #f2b45c;
+  --app-rose-text: #e4788b;
+  --app-violet-text: #9d9be8;
+  --app-blue-text: #7fb7e8;
+  --app-bronze-text: #c9a66b;
+
+  /* Ink for a bright accent fill. */
+  --app-on-accent: #07120e;
+  /* Slightly greener ink used by the completion tick and the clock period. */
+  --app-on-accent-ink: #0b1512;
+
+  /* Display margins (safe-area padding), overridden at runtime by SettingsService. */
+  --app-margin-top: 0px;
+  --app-margin-bottom: 0px;
+
+  --ion-background-color: #0e1116;
+  --ion-background-color-rgb: 14, 17, 22;
+  --ion-text-color: #edf1f7;
+  --ion-text-color-rgb: 237, 241, 247;
+  --ion-border-color: rgba(255, 255, 255, 0.09);
+  --ion-toolbar-background: #0e1116;
+  --ion-item-background: #171b22;
+  --ion-card-background: #171b22;
+  --ion-color-primary: #5fd3a8;
+  --ion-color-primary-rgb: 95, 211, 168;
+  --ion-color-primary-contrast: #07120e;
+  --ion-color-primary-contrast-rgb: 7, 18, 14;
+  --ion-color-primary-shade: #54ba94;
+  --ion-color-primary-tint: #6fd8b1;
+  --ion-font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/*
+ * Light theme. Palette and contrast measured against the design:
+ * body 18.29:1, muted 5.98:1, mint text 4.96:1, ink on mint 9.90:1.
+ */
+:root[data-theme='light'] {
+  --app-bg: #f3f4f7;
+  --app-surface: #ffffff;
+  --app-surface-2: #e9ecf1;
+  --app-surface-3: #dde2ea;
+  --app-surface-raised: #ffffff;
+  --app-surface-float: rgba(255, 255, 255, 0.94);
+  --app-overlay: rgba(255, 255, 255, 0.92);
+  --app-overlay-strong: rgba(255, 255, 255, 0.96);
+  --app-overlay-weak: rgba(255, 255, 255, 0.78);
+  --app-text: #12151a;
+  --app-muted: #5b6472;
+  --app-line: rgba(18, 21, 26, 0.1);
+  --app-line-soft: rgba(18, 21, 26, 0.09);
+  --app-line-hair: rgba(18, 21, 26, 0.1);
+  --app-line-medium: rgba(18, 21, 26, 0.14);
+  --app-line-strong: rgba(18, 21, 26, 0.16);
+  --app-line-heavy: rgba(18, 21, 26, 0.2);
+  --app-subtle: rgba(18, 21, 26, 0.04);
+  --app-press: rgba(18, 21, 26, 0.05);
+  --app-press-strong: rgba(18, 21, 26, 0.08);
+  --app-halo-inner: rgba(255, 255, 255, 0.55);
+  --app-halo-outer: rgba(255, 255, 255, 0.16);
+  --app-map-bg: #e3e7ec;
+  --app-clock-ring: rgba(18, 21, 26, 0.28);
+  --app-clock-tick: rgba(18, 21, 26, 0.16);
+  --app-clock-tick-major: rgba(18, 21, 26, 0.42);
+  --app-wheel-fade-rgb: 255, 255, 255;
+  --app-toggle-handle: #8a93a1;
+
+  /* Fills stay bright; the text variants carry the readable ink. */
+  --app-accent-text: #157f5f;
+  --app-amber-text: #8a5a0f;
+  --app-rose-text: #b3374e;
+  --app-violet-text: #5f5ca8;
+  --app-blue-text: #2a6a9c;
+  --app-bronze-text: #7a5a1e;
+  --app-on-accent: #12151a;
+  --app-on-accent-ink: #12151a;
+
+  --ion-background-color: #f3f4f7;
+  --ion-background-color-rgb: 243, 244, 247;
+  --ion-text-color: #12151a;
+  --ion-text-color-rgb: 18, 21, 26;
+  --ion-border-color: rgba(18, 21, 26, 0.12);
+  --ion-toolbar-background: #f3f4f7;
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-background-focused: #f3f4f7;
+  --ion-overlay-background-color: #ffffff;
+  --ion-color-primary: #5fd3a8;
+  --ion-color-primary-rgb: 95, 211, 168;
+  --ion-color-primary-contrast: #12151a;
+  --ion-color-primary-contrast-rgb: 18, 21, 26;
+  --ion-color-primary-shade: #54ba94;
+  --ion-color-primary-tint: #6fd8b1;
+}

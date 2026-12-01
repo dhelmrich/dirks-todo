@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dirks ToDo</title>
+    <meta
+      name="description"
+      content="Fast, local-first tasks with an analogue clock, orbit editor, time reminders and place reminders."
+    />
+
+    <base href="/" />
+
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e1116" />
+    <script>
+      // Apply the stored theme before the first paint so light mode never
+      // flashes the dark palette while Angular boots.
+      (function () {
+        var theme = 'dark';
+        try {
+          var raw = localStorage.getItem('dirkstodo.settings.v1');
+          var stored = raw ? JSON.parse(raw) : null;
+          if (stored && stored.theme === 'light') {
+            theme = 'light';
+          }
+        } catch (error) {
+          // A broken blob falls back to dark; the app sanitizes it later.
+        }
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        root.classList.toggle('ion-palette-dark', theme === 'dark');
+        var scheme = document.querySelector('meta[name="color-scheme"]');
+        if (scheme) {
+          scheme.setAttribute('content', theme);
+        }
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute('content', theme === 'light' ? '#f3f4f7' : '#0e1116');
+        }
+      })();
+    </script>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/icon/favicon.png" />
+    <meta name="application-name" content="Dirks ToDo" />
+    <meta name="apple-mobile-web-app-title" content="Dirks ToDo" />
+
+    <!-- add to homescreen for ios -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  </head>
+
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

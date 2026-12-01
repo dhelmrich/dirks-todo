@@ -1,0 +1,98 @@
+<div class="detail" [style.--accent]="accent()" [style.--accent-text]="accentTextColor()">
+  <header class="head">
+    <button class="close" type="button" aria-label="Close task details" (click)="dismiss.emit()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+
+    <div class="head-copy">
+      <p class="kicker">Task</p>
+      <h1>Details</h1>
+    </div>
+
+    <button class="done" type="button" (click)="saveChanges()">Done</button>
+  </header>
+
+  <section class="hero">
+    <button
+      class="hero-check"
+      type="button"
+      [class.on]="task().done"
+      [attr.aria-label]="task().done ? 'Mark task incomplete' : 'Complete task'"
+      (click)="completeTask()"
+    >
+      <ion-icon name="checkmark"></ion-icon>
+    </button>
+
+    <div class="hero-copy">
+      <input
+        class="title-input"
+        type="text"
+        enterkeyhint="done"
+        aria-label="Task title"
+        [value]="title()"
+        (input)="onTitleInput($event)"
+        (keyup.enter)="saveChanges()"
+      />
+      <p class="list-name">{{ listLabel() }}</p>
+    </div>
+  </section>
+
+  <label class="notes-field">
+    <span class="field-label">Notes</span>
+    <textarea
+      rows="3"
+      aria-label="Task notes"
+      placeholder="Add notes, context or a checklist"
+      [value]="notes()"
+      (input)="onNotesInput($event)"
+    ></textarea>
+  </label>
+
+  <section class="meta-list" aria-label="Task options">
+    <button class="meta-row tone-due" type="button" aria-label="Change due date" (click)="openSchedule()">
+      <span class="meta-icon"><ion-icon name="calendar-outline"></ion-icon></span>
+      <span class="meta-copy">
+        <span class="meta-label">Due</span>
+        <span class="meta-value">{{ dueSummary() }}</span>
+      </span>
+      <ion-icon class="chev" name="chevron-forward" aria-hidden="true"></ion-icon>
+    </button>
+
+    <button class="meta-row tone-repeat" type="button" aria-label="Change repeat" (click)="openRepeat()">
+      <span class="meta-icon"><ion-icon name="repeat"></ion-icon></span>
+      <span class="meta-copy">
+        <span class="meta-label">Repeat</span>
+        <span class="meta-value">{{ repeatSummary() }}</span>
+      </span>
+      <ion-icon class="chev" name="chevron-forward" aria-hidden="true"></ion-icon>
+    </button>
+
+    <button class="meta-row tone-remind" type="button" aria-label="Change reminder" (click)="openReminder()">
+      <span class="meta-icon"><ion-icon name="notifications-outline"></ion-icon></span>
+      <span class="meta-copy">
+        <span class="meta-label">Reminder</span>
+        <span class="meta-value">{{ reminderSummary() }}</span>
+      </span>
+      <ion-icon class="chev" name="chevron-forward" aria-hidden="true"></ion-icon>
+    </button>
+
+    <button class="meta-row tone-place" type="button" aria-label="Change place" (click)="openPlace()">
+      <span class="meta-icon"><ion-icon name="location-outline"></ion-icon></span>
+      <span class="meta-copy">
+        <span class="meta-label">Place</span>
+        <span class="meta-value">{{ placeSummary() }}</span>
+      </span>
+      <ion-icon class="chev" name="chevron-forward" aria-hidden="true"></ion-icon>
+    </button>
+  </section>
+
+  <button class="more" type="button" (click)="openMore()">
+    <ion-icon name="options-outline" aria-hidden="true"></ion-icon>
+    <span>More options</span>
+  </button>
+
+  <button class="delete" type="button" (click)="requestDelete()">
+    <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+    <span>Delete task</span>
+  </button>
+</div>

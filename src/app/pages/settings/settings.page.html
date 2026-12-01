@@ -1,0 +1,378 @@
+<div class="frame">
+  <ion-header class="settings-header">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button class="back" routerLink="/tabs/lists" aria-label="Back to lists">
+          <ion-icon name="arrow-back"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+      <div class="title-wrap">
+        <p class="kicker">Settings</p>
+        <h1>Settings</h1>
+      </div>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="settings-content">
+    <div class="page">
+      <section class="brand" aria-label="About this app">
+        <img class="brand-lockup" [src]="brandLockup()" alt="Dirks ToDo" />
+        <p class="brand-meta">Version {{ appVersion }}</p>
+        <p class="brand-meta">Local first · no account · no sync</p>
+      </section>
+
+      <section class="section" aria-labelledby="display-heading">
+        <div class="section-head">
+          <h2 id="display-heading">Display</h2>
+        </div>
+
+        <div class="card">
+          <div class="setting-block">
+            <p class="row-title" id="theme-label">Appearance</p>
+            <div class="segmented" role="group" aria-labelledby="theme-label">
+              <button
+                type="button"
+                class="segment"
+                [class.selected]="settings().theme === 'dark'"
+                [attr.aria-pressed]="settings().theme === 'dark'"
+                (click)="setTheme('dark')"
+              >
+                Dark
+              </button>
+              <button
+                type="button"
+                class="segment"
+                [class.selected]="settings().theme === 'light'"
+                [attr.aria-pressed]="settings().theme === 'light'"
+                (click)="setTheme('light')"
+              >
+                Light
+              </button>
+            </div>
+            <p class="explain">Dark is the default. Light swaps the surfaces; the accents stay the same.</p>
+          </div>
+
+          <div class="stepper-row">
+            <div class="row-copy">
+              <p class="row-title">Top margin</p>
+              <p class="row-note">{{ marginMin }}–{{ marginMax }} px, step {{ marginStep }}</p>
+            </div>
+            <div class="stepper">
+              <button
+                type="button"
+                class="step-btn"
+                [disabled]="!canDecreaseTop()"
+                (click)="bump('top', -1)"
+                aria-label="Decrease top margin"
+              >
+                −
+              </button>
+              <span class="step-value" aria-live="polite">{{ settings().marginTop }}px</span>
+              <button
+                type="button"
+                class="step-btn"
+                [disabled]="!canIncreaseTop()"
+                (click)="bump('top', 1)"
+                aria-label="Increase top margin"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="stepper-row">
+            <div class="row-copy">
+              <p class="row-title">Bottom margin</p>
+              <p class="row-note">{{ marginMin }}–{{ marginMax }} px, step {{ marginStep }}</p>
+            </div>
+            <div class="stepper">
+              <button
+                type="button"
+                class="step-btn"
+                [disabled]="!canDecreaseBottom()"
+                (click)="bump('bottom', -1)"
+                aria-label="Decrease bottom margin"
+              >
+                −
+              </button>
+              <span class="step-value" aria-live="polite">{{ settings().marginBottom }}px</span>
+              <button
+                type="button"
+                class="step-btn"
+                [disabled]="!canIncreaseBottom()"
+                (click)="bump('bottom', 1)"
+                aria-label="Increase bottom margin"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <p class="explain">Adds breathing room inside the system bars. The background still paints edge to edge.</p>
+
+          <div class="preview">
+            <div class="phone" aria-hidden="true">
+              <div
+                class="phone-content"
+                [style.top.px]="settings().marginTop"
+                [style.bottom.px]="settings().marginBottom"
+              ></div>
+            </div>
+            <ul class="legend">
+              <li><span class="swatch edge"></span>app edge</li>
+              <li><span class="swatch content"></span>content</li>
+            </ul>
+          </div>
+
+          <button type="button" class="ghost-btn" (click)="resetMargins()">Reset margins</button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="access-heading">
+        <div class="section-head">
+          <h2 id="access-heading">Access</h2>
+          <button type="button" class="recheck" [disabled]="busy()" (click)="recheck()">
+            <ion-icon name="refresh-outline"></ion-icon>
+            Recheck
+          </button>
+        </div>
+
+        <div class="card access-card">
+          @for (row of accessRows(); track row.id) {
+          <div class="access-row">
+            <span class="access-icon" aria-hidden="true">
+              <ion-icon [name]="row.icon"></ion-icon>
+            </span>
+            <div class="access-copy">
+              <div class="access-title">
+                <p class="row-title">{{ row.label }}</p>
+                <span [class]="'chip ' + row.state">{{ row.stateLabel }}</span>
+              </div>
+              <p class="row-note">{{ row.hint }}</p>
+            </div>
+            <button
+              type="button"
+              class="action-btn"
+              [disabled]="row.disabled || busy()"
+              [attr.aria-label]="row.actionLabel + ' ' + row.label"
+              (click)="runAccess(row.id)"
+            >
+              {{ row.actionLabel }}
+            </button>
+          </div>
+          }
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="reminders-heading">
+        <div class="section-head">
+          <h2 id="reminders-heading">Reminders</h2>
+        </div>
+
+        <div class="card">
+          <div class="control-row">
+            <label class="control-label" for="lead-select">Default lead time</label>
+            <ion-select
+              id="lead-select"
+              class="lead-select"
+              interface="popover"
+              [value]="settings().defaultLeadMinutes"
+              (ionChange)="setLead($any($event).detail.value)"
+              aria-label="Default lead time"
+            >
+              @for (choice of leadChoices; track choice.value) {
+              <ion-select-option [value]="choice.value">{{ choice.label }}</ion-select-option>
+              }
+            </ion-select>
+          </div>
+
+          <div class="control-row">
+            <div class="row-copy">
+              <label class="control-label" for="notification-sound">Notification sound</label>
+              <p class="row-note">Uses the system notification sound.</p>
+            </div>
+            <ion-toggle
+              id="notification-sound"
+              class="toggle"
+              [checked]="settings().notificationSound"
+              (ionChange)="setToggle('notificationSound', $any($event).detail.checked)"
+              aria-label="Notification sound"
+            ></ion-toggle>
+          </div>
+
+          <div class="control-row">
+            <div class="row-copy">
+              <label class="control-label" for="notification-vibrate">Vibrate</label>
+              <p class="row-note">Vibrate with the reminder, where the phone allows it.</p>
+            </div>
+            <ion-toggle
+              id="notification-vibrate"
+              class="toggle"
+              [checked]="settings().notificationVibrate"
+              (ionChange)="setToggle('notificationVibrate', $any($event).detail.checked)"
+              aria-label="Vibrate"
+            ></ion-toggle>
+          </div>
+
+          <button type="button" class="primary-btn" (click)="sendTestNotification()">
+            <ion-icon name="play-outline"></ion-icon>
+            Send test notification
+          </button>
+
+          @if (testNote(); as note) {
+          <p class="note" [class.error]="note.tone === 'error'" role="status">{{ note.text }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="map-heading">
+        <div class="section-head">
+          <h2 id="map-heading">Map</h2>
+        </div>
+
+        <div class="card">
+          <div class="setting-block">
+            <p class="row-title" id="map-radius-label">Default radius</p>
+            <div class="segmented" role="group" aria-labelledby="map-radius-label">
+              @for (choice of mapRadii; track choice.meters) {
+              <button
+                type="button"
+                class="segment"
+                [class.selected]="settings().mapDefaultRadius === choice.meters"
+                [attr.aria-pressed]="settings().mapDefaultRadius === choice.meters"
+                (click)="setMapRadius(choice.meters)"
+              >
+                {{ choice.label }}
+              </button>
+              }
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <p class="row-title" id="map-trigger-label">Default trigger</p>
+            <div class="segmented" role="group" aria-labelledby="map-trigger-label">
+              <button
+                type="button"
+                class="segment"
+                [class.selected]="settings().mapDefaultTrigger === 'arrive'"
+                [attr.aria-pressed]="settings().mapDefaultTrigger === 'arrive'"
+                (click)="setMapTrigger('arrive')"
+              >
+                Arrive
+              </button>
+              <button
+                type="button"
+                class="segment"
+                [class.selected]="settings().mapDefaultTrigger === 'leave'"
+                [attr.aria-pressed]="settings().mapDefaultTrigger === 'leave'"
+                (click)="setMapTrigger('leave')"
+              >
+                Leave
+              </button>
+            </div>
+          </div>
+
+          <p class="explain">Applies when you add a new place. The map still uses OpenStreetMap search.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="feel-heading">
+        <div class="section-head">
+          <h2 id="feel-heading">Feel</h2>
+        </div>
+
+        <div class="card">
+          <div class="control-row">
+            <div class="row-copy">
+              <label class="control-label" for="completion-sound">Completion sound</label>
+              <p class="row-note">A short tick when a task is completed or selected.</p>
+            </div>
+            <ion-toggle
+              id="completion-sound"
+              class="toggle"
+              [checked]="settings().soundEnabled"
+              (ionChange)="setToggle('soundEnabled', $any($event).detail.checked)"
+              aria-label="Completion sound"
+            ></ion-toggle>
+          </div>
+
+          <div class="control-row">
+            <div class="row-copy">
+              <label class="control-label" for="haptics">Haptics</label>
+              <p class="row-note">A light vibration with the same interactions.</p>
+            </div>
+            <ion-toggle
+              id="haptics"
+              class="toggle"
+              [checked]="settings().hapticsEnabled"
+              (ionChange)="setToggle('hapticsEnabled', $any($event).detail.checked)"
+              aria-label="Haptics"
+            ></ion-toggle>
+          </div>
+
+          <button type="button" class="ghost-btn" (click)="previewFeedback()">
+            <ion-icon name="volume-high-outline"></ion-icon>
+            Preview feedback
+          </button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="backup-heading">
+        <div class="section-head">
+          <h2 id="backup-heading">Backup</h2>
+        </div>
+
+        <div class="card">
+          <p class="explain">
+            A copy of your tasks as one JSON file in a folder you choose. This is a duplicate, not a sync or a true
+            backup.
+          </p>
+
+          @if (!backup.supported()) {
+          <p class="row-note">Available on the Android app.</p>
+          } @else if (!backup.folderName()) {
+          <button type="button" class="primary-btn" [disabled]="backup.busy()" (click)="chooseBackupFolder()">
+            <ion-icon name="folder-open-outline"></ion-icon>
+            Choose folder
+          </button>
+          } @else {
+          <div class="backup-facts">
+            <p class="row-note">Folder: <span class="backup-value">{{ backup.folderName() }}</span></p>
+            <p class="row-note">Last export: <span class="backup-value">{{ lastExportLabel() || 'never' }}</span></p>
+          </div>
+
+          <div class="backup-actions">
+            <button type="button" class="primary-btn" [disabled]="backup.busy()" (click)="exportBackup()">
+              <ion-icon name="download-outline"></ion-icon>
+              {{ backup.busy() ? 'Working…' : 'Export now' }}
+            </button>
+            <button type="button" class="ghost-btn" [disabled]="backup.busy()" (click)="confirmRestore()">
+              <ion-icon name="cloud-download-outline"></ion-icon>
+              Restore / merge…
+            </button>
+          </div>
+          } @if (backupNote(); as note) {
+          <p class="note" [class.error]="note.tone === 'error'" [class.muted]="note.tone === 'muted'" role="status">
+            {{ note.text }}
+          </p>
+          }
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="about-heading">
+        <div class="section-head">
+          <h2 id="about-heading">About</h2>
+        </div>
+
+        <div class="card">
+          <p class="about-copy">Tasks stay on this device. No account, no cloud sync, no tracking.</p>
+          <button type="button" class="danger-btn" (click)="confirmResetSettings()">
+            <ion-icon name="trash-outline"></ion-icon>
+            Reset all settings
+          </button>
+          <p class="row-note">Tasks and lists are kept.</p>
+        </div>
+      </section>
+    </div>
+  </ion-content>
+</div>

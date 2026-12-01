@@ -1,0 +1,7 @@
+{
+  "name": "dirks-todo",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

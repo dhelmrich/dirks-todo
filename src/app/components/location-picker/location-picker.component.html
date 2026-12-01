@@ -1,0 +1,160 @@
+<div
+  class="picker"
+  role="dialog"
+  aria-modal="true"
+  [style.--accent]="accent()"
+  [style.--accent-text]="accentTextColor()"
+  [attr.aria-label]="'Place reminder for ' + task().title"
+>
+  <header class="head">
+    <div class="titles">
+      <p class="kicker">LOCATION</p>
+      <h1>Place reminder</h1>
+      <p class="subtitle">{{ task().title }}</p>
+    </div>
+    <button class="exit" type="button" (click)="dismiss.emit()" aria-label="Close place reminder">
+      <ion-icon name="close" aria-hidden="true"></ion-icon>
+    </button>
+  </header>
+
+  <div class="search">
+    <label class="search-field">
+      <span class="sr-only">Search a place</span>
+      <ion-icon class="search-icon" name="search-outline" aria-hidden="true"></ion-icon>
+      <input
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        placeholder="Search a place"
+        [value]="query()"
+        (input)="onQueryInput($event)"
+        aria-label="Search a place"
+      />
+      @if (query()) {
+        <button class="clear" type="button" (click)="clearSearch()" aria-label="Clear search">
+          <ion-icon name="close" aria-hidden="true"></ion-icon>
+        </button>
+      }
+    </label>
+
+    @if (results().length > 0 || searching() || noResults()) {
+      <div class="results" aria-label="Search results">
+        @if (searching() && results().length === 0) {
+          <p class="results-note">Searching…</p>
+        }
+        @for (result of results(); track result.lat + ':' + result.lng + result.name) {
+          <button class="result" type="button" (click)="selectResult(result)">
+            <span class="result-name">{{ result.name }}</span>
+            @if (result.address) {
+              <span class="result-address">{{ result.address }}</span>
+            }
+          </button>
+        }
+        @if (noResults()) {
+          <p class="results-note">No places found</p>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="map-wrap">
+    <div #map class="map" aria-label="Map. Tap to drop the place pin."></div>
+
+    @if (!hasPin()) {
+      <p class="map-hint">Tap the map to drop the pin</p>
+    }
+
+    <button class="locate" type="button" (click)="useMyLocation()" [disabled]="locating()">
+      <ion-icon name="locate-outline" aria-hidden="true"></ion-icon>
+      <span>{{ locating() ? 'Locating…' : 'Use my location' }}</span>
+    </button>
+
+    @if (permissionNote()) {
+      <div class="permission" role="status">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>
+          {{ permissionNote() }}
+          <span class="permission-hint">Fix in Settings</span>
+        </span>
+      </div>
+    }
+  </div>
+
+  <section class="card" aria-label="Place reminder settings">
+    <label class="field">
+      <span class="field-label">Place name</span>
+      <input
+        class="name-input"
+        type="text"
+        autocomplete="off"
+        placeholder="Name this place"
+        [value]="name()"
+        (input)="onNameInput($event)"
+      />
+    </label>
+
+    <p class="address">
+      <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+      <span>{{ address() ?? 'Tap the map or search to choose a place' }}</span>
+    </p>
+
+    <div class="segmented" role="group" aria-label="Reminder trigger">
+      <button
+        type="button"
+        [class.active]="trigger() === 'arrive'"
+        [attr.aria-pressed]="trigger() === 'arrive'"
+        (click)="setTrigger('arrive')"
+      >
+        Arrive
+      </button>
+      <button
+        type="button"
+        [class.active]="trigger() === 'leave'"
+        [attr.aria-pressed]="trigger() === 'leave'"
+        (click)="setTrigger('leave')"
+      >
+        Leave
+      </button>
+    </div>
+
+    <div class="radius-head">
+      <span class="field-label">Radius</span>
+      <span class="radius-value">{{ radiusLabel() }}</span>
+    </div>
+
+    <div class="chips" role="group" aria-label="Radius presets">
+      @for (choice of radiusChoices; track choice.meters) {
+        <button
+          class="chip"
+          type="button"
+          [class.active]="radius() === choice.meters"
+          [attr.aria-pressed]="radius() === choice.meters"
+          (click)="setRadius(choice.meters)"
+        >
+          {{ choice.label }}
+        </button>
+      }
+    </div>
+
+    <input
+      class="slider"
+      type="range"
+      [min]="radiusMin"
+      [max]="radiusMax"
+      [step]="radiusStep"
+      [value]="radius()"
+      (input)="onRadiusInput($event)"
+      aria-label="Geofence radius"
+    />
+
+    <p class="note">Android can delay a place reminder by a few minutes.</p>
+
+    <div class="actions" [class.has-remove]="task().place">
+      @if (task().place) {
+        <button class="ghost danger" type="button" (click)="remove.emit()">Remove</button>
+      }
+      <button class="ghost" type="button" (click)="dismiss.emit()">Cancel</button>
+      <button class="primary" type="button" [disabled]="!canSave()" (click)="commit()">Save</button>
+    </div>
+  </section>
+</div>

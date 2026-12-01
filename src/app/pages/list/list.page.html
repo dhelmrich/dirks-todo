@@ -1,0 +1,287 @@
+<ion-header class="list-header">
+  <ion-toolbar>
+    @if (selection().active) {
+    <ion-buttons slot="start">
+      <ion-button class="exit-select" (click)="exitSelection()" aria-label="Exit selection">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <div class="title-wrap">
+      <div class="title-copy">
+        <p class="kicker">Selection</p>
+        <h1>{{ selectedCount() }} selected</h1>
+        <p class="subtitle">Tap rows to add or remove</p>
+      </div>
+    </div>
+
+    <ion-buttons slot="end">
+      <ion-button class="select-all" (click)="toggleSelectAll()"
+        >{{ allSelected() ? 'Clear' : 'Select all' }}</ion-button
+      >
+    </ion-buttons>
+    } @else { @if (!isTabView()) {
+    <ion-buttons slot="start">
+      <ion-button routerLink="/tabs/lists" aria-label="Back">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    }
+
+    <div class="title-wrap">
+      @if (!isTabView()) { @if (emoji()) {
+      <span class="title-emoji">{{ emoji() }}</span>
+      } @else {
+      <ion-icon class="title-icon" [name]="icon()" [style.color]="accentTextColor()"></ion-icon>
+      } }
+      <div class="title-copy">
+        <p class="kicker">{{ headerKicker() }}</p>
+        <h1 [style.color]="accentTextColor()">{{ title() }}</h1>
+        <p class="subtitle" [class.overdue]="overdueCount() > 0">{{ headerSubtitle() }}</p>
+      </div>
+    </div>
+
+    <ion-buttons slot="end">
+      @if (list()) {
+      <ion-button (click)="openListMenu()" aria-label="List options">
+        <ion-icon name="ellipsis-vertical"></ion-icon>
+      </ion-button>
+      }
+    </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="list-content">
+  @if (tasks().length) { @for (group of groups(); track group.key) { @if (group.label) {
+  <h2 class="group-label">{{ group.label }}</h2>
+  }
+  <div class="tasks">
+    @for (task of group.tasks; track task.id) {
+    <app-task-row
+      [task]="task"
+      [accent]="accent()"
+      [origin]="listOf(task)"
+      [showOrigin]="showOrigin()"
+      [isToday]="isToday()"
+      [isPlanned]="isPlanned()"
+      [selected]="selected(task.id)"
+      [completionNote]="completionNoteFor(task.id)"
+      (complete)="onRowComplete(task)"
+      (select)="onRowSelect(task)"
+      (edit)="openOrbit(task)"
+      (openDetail)="openDetail(task)"
+    ></app-task-row>
+    }
+  </div>
+  } } @else {
+  <div class="empty-state">
+    <p>{{ emptyMessage() }}</p>
+  </div>
+  } @if (showCompleted()) {
+  <button class="completed-toggle" type="button" (click)="completedOpen.set(!completedOpen())">
+    <ion-icon name="chevron-down" [class.open]="completedOpen()"></ion-icon>
+    <span>Completed</span>
+    <span class="completed-count">{{ completed().length }}</span>
+  </button>
+
+  @if (completedOpen()) {
+  <div class="completed-list">
+    @for (entry of completed(); track entry.task.id + entry.completedAt) {
+    <button class="completed-row" type="button" (click)="restore(entry)">
+      <ion-icon name="checkmark" [style.color]="accentTextColor()"></ion-icon>
+      <span class="completed-title">{{ entry.task.title }}</span>
+      @if (completedLabel(entry); as label) {
+      <span class="completed-date">{{ label }}</span>
+      }
+    </button>
+    } @empty {
+    <p class="empty-completed">Nothing completed yet.</p>
+    }
+  </div>
+  } }
+</ion-content>
+
+@if (canCompose()) {
+<ion-footer class="composer-wrap" [class.with-tabs]="isTabView()">
+  <div class="composer add-row">
+    <span class="add-circle"></span>
+    <input
+      class="add-input"
+      type="text"
+      placeholder="Add a task"
+      enterkeyhint="done"
+      [ngModel]="newTitle()"
+      (ngModelChange)="newTitle.set($event)"
+      (keyup.enter)="addTask()"
+    />
+    <button class="send" type="button" [class.ready]="newTitle().trim()" (click)="addTask()" aria-label="Add task">
+      <ion-icon name="send"></ion-icon>
+    </button>
+  </div>
+</ion-footer>
+} @if (selection().active) {
+<ion-footer class="batch-wrap" [class.with-tabs]="isTabView()">
+  <div class="batch-bar">
+    <button type="button" (click)="batchComplete()">
+      <ion-icon name="checkmark"></ion-icon>
+      <span>Complete</span>
+    </button>
+    <button type="button" (click)="batchSchedule()">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <span>Schedule</span>
+    </button>
+    <button type="button" (click)="batchMove()">
+      <ion-icon name="folder-outline"></ion-icon>
+      <span>Move</span>
+    </button>
+    <button type="button" class="danger" (click)="batchDelete()">
+      <ion-icon name="trash-outline"></ion-icon>
+      <span>Delete</span>
+    </button>
+  </div>
+</ion-footer>
+}
+
+<!-- Edit orbit -->
+<ion-modal class="orbit-modal" [isOpen]="!!orbitTask()" (didDismiss)="closeOrbit()">
+  <ng-template>
+    @if (orbitTask(); as task) {
+    <app-task-orbit [task]="task" (dismiss)="closeOrbit()" (action)="onOrbitAction($event)"></app-task-orbit>
+    }
+  </ng-template>
+</ion-modal>
+
+<!-- Task detail -->
+<ion-modal class="detail-modal" [isOpen]="!!detailTask()" (didDismiss)="closeDetail()">
+  <ng-template>
+    @if (detailTask(); as task) {
+    <app-task-detail
+      [task]="task"
+      [list]="listOf(task)"
+      [accent]="accent()"
+      (dismiss)="closeDetail()"
+      (save)="onDetailSave($event)"
+      (complete)="onDetailComplete()"
+      (openOrbit)="onDetailAction('orbit', task)"
+      (schedule)="onDetailAction('schedule', task)"
+      (remind)="onDetailAction('remind', task)"
+      (repeat)="onDetailAction('repeat', task)"
+      (place)="onDetailAction('place', task)"
+      (delete)="onDetailDelete(task)"
+    ></app-task-detail>
+    }
+  </ng-template>
+</ion-modal>
+
+<!-- Place picker -->
+<ion-modal class="place-modal" [isOpen]="placeOpen()" (didDismiss)="onPlaceDismiss()">
+  <ng-template>
+    @if (placeTask(); as task) {
+    <app-location-picker
+      [task]="task"
+      [accent]="accent()"
+      (save)="onPlaceSave($event)"
+      (remove)="onPlaceRemove()"
+      (dismiss)="onPlaceDismiss()"
+    ></app-location-picker>
+    }
+  </ng-template>
+</ion-modal>
+
+<!-- Due date picker -->
+<ion-modal [isOpen]="dateOpen()" (didDismiss)="closeDate()">
+  <ng-template>
+    <div class="sheet">
+      <h2>Due date</h2>
+      <ion-datetime
+        presentation="date"
+        [value]="dateValue()"
+        (ionChange)="dateValue.set($any($event).detail.value)"
+      ></ion-datetime>
+      <div class="sheet-actions">
+        <button type="button" class="ghost" (click)="closeDate()">Cancel</button>
+        <button type="button" class="primary" (click)="confirmDate()">Done</button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
+
+<!-- Time picker -->
+<ion-modal [isOpen]="timeOpen()" (didDismiss)="timeOpen.set(false)">
+  <ng-template>
+    <div class="sheet">
+      <h2>Time</h2>
+      <app-time-clock [value]="timeValue()" (valueChange)="timeValue.set($event)"></app-time-clock>
+      <div class="sheet-actions">
+        <button type="button" class="ghost" (click)="timeOpen.set(false)">Cancel</button>
+        <button type="button" class="primary" (click)="confirmTime()">Done</button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
+
+<!-- Reminder picker -->
+<ion-modal [isOpen]="reminderOpen()" (didDismiss)="reminderOpen.set(false)">
+  <ng-template>
+    <div class="sheet">
+      <h2>Remind me</h2>
+      <ion-datetime
+        presentation="date"
+        [value]="reminderDate()"
+        (ionChange)="reminderDate.set($any($event).detail.value)"
+      ></ion-datetime>
+      <app-time-clock [value]="reminderTime()" (valueChange)="reminderTime.set($event)"></app-time-clock>
+      <div class="sheet-actions">
+        <button type="button" class="ghost" (click)="reminderOpen.set(false)">Cancel</button>
+        <button type="button" class="primary" (click)="confirmReminder()">Set reminder</button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
+
+<!-- Custom repeat -->
+<ion-modal [isOpen]="repeatOpen()" (didDismiss)="repeatOpen.set(false)">
+  <ng-template>
+    <div class="sheet">
+      <h2>Repeat every …</h2>
+
+      <div class="repeat-controls">
+        <input
+          class="number-field"
+          type="number"
+          min="1"
+          [ngModel]="repeatInterval()"
+          (ngModelChange)="repeatInterval.set(+$event || 1)"
+        />
+        <ion-select interface="popover" [value]="repeatUnit()" (ionChange)="repeatUnit.set($any($event).detail.value)">
+          <ion-select-option value="day">days</ion-select-option>
+          <ion-select-option value="week">weeks</ion-select-option>
+          <ion-select-option value="month">months</ion-select-option>
+          <ion-select-option value="year">years</ion-select-option>
+        </ion-select>
+      </div>
+
+      @if (repeatUnit() === 'week') {
+      <p class="sheet-label">On these days (leave empty for the due date's weekday)</p>
+      <div class="weekday-row">
+        @for (day of weekdays; track day.value) {
+        <button
+          type="button"
+          class="weekday"
+          [class.selected]="repeatDays().includes(day.value)"
+          (click)="toggleWeekday(day.value)"
+        >
+          {{ day.short }}
+        </button>
+        }
+      </div>
+      }
+
+      <div class="sheet-actions">
+        <button type="button" class="ghost" (click)="repeatOpen.set(false)">Cancel</button>
+        <button type="button" class="primary" (click)="saveCustomRepeat()">Done</button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

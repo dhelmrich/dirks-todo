@@ -1,0 +1,61 @@
+/*
+ * The display margins are a frame around the whole tab shell, not padding
+ * inside the scroller. The page host is the frame: its padding is the ink band,
+ * and the tab shell (outlet + tab bar) is the only scrollable region inside it,
+ * so nothing can paint or scroll under the band.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: var(--app-margin-top, 0px);
+  padding-bottom: var(--app-margin-bottom, 0px);
+  background: var(--app-bg);
+}
+
+/*
+ * Ionic positions ion-tabs absolutely at inset 0. Inside the padded host that
+ * would fill the frame's padding box and put content back in the band, so the
+ * element becomes a normal flex child of the frame instead.
+ */
+ion-tabs {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.tab-bar {
+  --background: var(--app-bg);
+  --border: 1px solid var(--app-line);
+  --color: var(--app-muted);
+  --color-selected: var(--app-accent);
+  /* Safe area stays inside the frame: the user band reads as margin + inset. */
+  height: calc(58px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tab-bar ion-tab-button {
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  --ripple-color: var(--app-accent);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.tab-bar ion-tab-button ion-icon {
+  font-size: 22px;
+  margin-bottom: 2px;
+}
+
+.tab-bar ion-tab-button.tab-selected {
+  font-weight: 600;
+}
+
+/* The light reference lifts the tab bar off the paper. Dark stays unchanged. */
+:host-context([data-theme='light']) .tab-bar {
+  --background: var(--app-surface);
+  /* A bright mint label fails on white; the text variant keeps 4.96:1. */
+  --color-selected: var(--app-accent-text);
+}

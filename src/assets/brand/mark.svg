@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dirks ToDo orbit-check mark">
+  <circle cx="256" cy="256" r="160" fill="none" stroke="#5FD3A8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="176,264 226,314 342,190" fill="none" stroke="#EDF1F7" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="402" cy="128" r="28" fill="#F2B45C"/>
+</svg>

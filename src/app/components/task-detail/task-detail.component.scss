@@ -1,0 +1,345 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.detail {
+  --accent: #5fd3a8;
+  --accent-text: #5fd3a8;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 100%;
+  overflow-y: auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 44%),
+    var(--app-bg, #0e1116);
+  color: var(--app-text, #edf1f7);
+}
+
+/* --- header -------------------------------------------------------------- */
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--app-line, rgba(255, 255, 255, 0.075));
+  background: var(--app-surface-2, #20252e);
+  color: var(--app-text, #edf1f7);
+  font-size: 22px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.head-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-text, var(--app-accent-text));
+}
+
+.head-copy h1 {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.done {
+  flex: none;
+  min-width: 74px;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--app-on-accent);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.close:active,
+.done:active {
+  transform: scale(0.96);
+}
+
+/* --- hero ---------------------------------------------------------------- */
+
+.hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--app-line, rgba(255, 255, 255, 0.075));
+  background: var(--app-surface, #171b22);
+}
+
+.hero-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  color: var(--accent-text, var(--app-accent-text));
+  font-size: 24px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.hero-check.on {
+  background: var(--accent);
+  color: var(--app-on-accent);
+}
+
+.hero-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.title-input {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 5px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--app-text, #edf1f7);
+  font: inherit;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease;
+}
+
+.title-input:focus {
+  border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.list-name {
+  margin: 7px 0 0;
+  font-size: 12px;
+  color: var(--app-muted, #8994a5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- notes --------------------------------------------------------------- */
+
+.notes-field {
+  display: block;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--app-line, rgba(255, 255, 255, 0.075));
+  background: var(--app-surface, #171b22);
+}
+
+.field-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--app-muted, #8994a5);
+}
+
+.notes-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text, #edf1f7);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+
+.notes-field textarea::placeholder {
+  color: var(--app-muted, #8994a5);
+  opacity: 0.8;
+}
+
+/* --- metadata rows ------------------------------------------------------- */
+
+.meta-list {
+  border-radius: 18px;
+  border: 1px solid var(--app-line, rgba(255, 255, 255, 0.075));
+  background: var(--app-surface, #171b22);
+  overflow: hidden;
+}
+
+.meta-row {
+  --tone: var(--accent-text, var(--app-accent-text));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 14px;
+  border: 0;
+  border-top: 1px solid var(--app-line, rgba(255, 255, 255, 0.075));
+  background: transparent;
+  color: var(--app-text, #edf1f7);
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.meta-row:first-child {
+  border-top: 0;
+}
+
+.meta-row:active {
+  background: var(--app-press);
+}
+
+.tone-repeat {
+  --tone: var(--app-violet-text);
+}
+
+.tone-remind {
+  --tone: var(--app-amber-text);
+}
+
+.tone-place {
+  --tone: var(--app-rose-text);
+}
+
+.meta-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone);
+  font-size: 17px;
+}
+
+.meta-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.meta-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--app-muted, #8994a5);
+}
+
+.meta-value {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chev {
+  flex: none;
+  color: var(--app-muted, #8994a5);
+  font-size: 16px;
+}
+
+/* --- secondary actions --------------------------------------------------- */
+
+.more,
+.delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--app-surface, #171b22);
+  color: var(--app-text, #edf1f7);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.more {
+  margin-top: 4px;
+  border: 1px solid var(--app-line, rgba(255, 255, 255, 0.075));
+}
+
+.more ion-icon {
+  font-size: 18px;
+  color: var(--app-muted, #8994a5);
+}
+
+.delete {
+  margin-top: 8px;
+  border: 1px solid rgba(228, 120, 139, 0.24);
+  background: rgba(228, 120, 139, 0.08);
+  color: var(--app-rose-text);
+}
+
+.delete ion-icon {
+  font-size: 18px;
+}
+
+.more:active,
+.delete:active {
+  transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close,
+  .done,
+  .more,
+  .delete,
+  .hero-check,
+  .title-input {
+    transition: none;
+  }
+}
